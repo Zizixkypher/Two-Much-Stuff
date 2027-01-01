@@ -1,0 +1,25 @@
+{
+  "name": "Two Much Stuff",
+  "short_name": "Two Much Stuff",
+  "description": "Offline-first thrift store ledger, price chart, and shop notebook.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4ebd0",
+  "theme_color": "#6b4423",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

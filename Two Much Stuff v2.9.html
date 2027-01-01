@@ -1,0 +1,2523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#6b4423">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Two Much Stuff</title>
+  <!-- Offline-safe PWA meta -->
+  <meta name="theme-color" content="#f5efe0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Two Much Stuff" />
+  <style>
+    /* ============================================================
+       SUNLIT MEDIEVAL SCRIPTORIUM THEME VARIABLES
+       ============================================================ */
+    :root {
+      --bg: #f5efe0;
+      --bg-card: #ede3cc;
+      --bg-elevated: #faf6eb;
+      --bg-input: #fffdf7;
+      --ink: #2c2117;
+      --ink-muted: #6b5742;
+      --border: #d5c39c;
+      --border-strong: #b89e6d;
+      --gold: #b8860b;
+      --gold-soft: rgba(184, 134, 11, 0.14);
+      --wax: #8b1e1e;
+      --wax-text: #fdf6e9;
+      --forest: #2d5a3c;
+      --forest-soft: rgba(45, 90, 60, 0.12);
+      --amber: #c97f17;
+      --shadow: 0 2px 10px rgba(44, 33, 23, 0.08);
+      --shadow-lg: 0 10px 30px rgba(44, 33, 23, 0.22);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --nav-height: 66px;
+      --font-serif: Georgia, 'Times New Roman', Times, serif;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body.dark {
+      --bg: #18130e;
+      --bg-card: #241c15;
+      --bg-elevated: #2c2219;
+      --bg-input: #1d1610;
+      --ink: #e8dcc8;
+      --ink-muted: #ad9b81;
+      --border: #3d3023;
+      --border-strong: #5a4633;
+      --gold: #e09f3e;
+      --gold-soft: rgba(224, 159, 62, 0.15);
+      --wax: #a62b2b;
+      --wax-text: #f8eedc;
+      --forest: #5ca373;
+      --forest-soft: rgba(92, 163, 115, 0.16);
+      --amber: #f0ad4e;
+      --shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 12px 34px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    body {
+      padding-bottom: calc(var(--nav-height) + 22px + env(safe-area-inset-bottom));
+    }
+
+    /* Subtle manuscript vignette */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 60px rgba(139, 101, 45, 0.08);
+      z-index: 900;
+    }
+    body.dark::before {
+      box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Candle Flicker Overlay */
+    #candle-flicker-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 950;
+      opacity: 0;
+      box-shadow: inset 0 0 110px 30px rgba(224, 159, 62, 0.55);
+    }
+    #candle-flicker-overlay.flickering {
+      animation: candleFlicker 1.9s ease-in-out forwards;
+    }
+    @keyframes candleFlicker {
+      0% { opacity: 0; }
+      12% { opacity: 0.9; }
+      22% { opacity: 0.3; }
+      38% { opacity: 0.85; }
+      52% { opacity: 0.45; }
+      68% { opacity: 0.75; }
+      84% { opacity: 0.25; }
+      100% { opacity: 0; }
+    }
+
+    /* Typography */
+    h1, h2, h3, .serif { font-family: var(--font-serif); }
+
+    /* Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .header-brand {
+      min-width: 0;
+      flex: 1;
+    }
+    .app-title {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .app-greeting {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      font-style: italic;
+      font-family: var(--font-serif);
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Corner Parchment Scroll Title Badge */
+    .scroll-title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, var(--bg-elevated), var(--bg-card));
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 4px 8px 4px 10px;
+      font-family: var(--font-serif);
+      font-size: 0.72rem;
+      color: var(--ink);
+      box-shadow: var(--shadow);
+      max-width: 100%;
+    }
+    .wax-seal-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-family: var(--font-serif);
+      font-size: 0.62rem;
+      font-weight: bold;
+      color: #fdf6e9;
+      background: var(--wax);
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.25), 0 1px 3px rgba(0,0,0,0.25);
+      flex-shrink: 0;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+    }
+
+    /* Tabs */
+    .tab-view { display: none; }
+    .tab-view.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 11px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .card-elevated {
+      background: var(--bg-elevated);
+    }
+
+    /* Section Header Row */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--ink);
+    }
+
+    /* Buttons */
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      min-height: 38px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--gold);
+      color: #fffdf7;
+      border-color: var(--gold);
+    }
+    body.dark .btn-primary { color: #1a130c; }
+    .btn-wax {
+      background: var(--wax);
+      color: var(--wax-text);
+      border-color: var(--wax);
+    }
+    .btn-forest {
+      background: var(--forest);
+      color: #fffdf7;
+      border-color: var(--forest);
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      min-height: 32px;
+    }
+    .btn-oracle {
+      width: 100%;
+      justify-content: center;
+      padding: 11px 14px;
+      font-family: var(--font-serif);
+      font-size: 0.95rem;
+      background: linear-gradient(135deg, var(--bg-elevated), var(--gold-soft));
+      border: 1.5px solid var(--gold);
+      color: var(--ink);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 1rem;
+    }
+
+    /* Inputs & Forms */
+    input[type="text"], input[type="number"], input[type="date"], input[type="tel"], select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px var(--gold-soft);
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    label.field-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin: 10px 0 4px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .row-wrap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Search & Chips */
+    .search-bar {
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .chips-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 8px;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--ink-muted);
+    }
+    .chip.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #fffdf7;
+    }
+    body.dark .chip.active { color: #1a130c; }
+
+    /* Sub-tabs */
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+    }
+    .sub-tab {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .sub-tab.active {
+      background: var(--bg-elevated);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(184,134,11,0.28);
+    }
+    .badge-stale {
+      background: rgba(139, 30, 30, 0.12);
+      color: var(--wax);
+      border-color: rgba(139, 30, 30, 0.3);
+    }
+    .badge-forest {
+      background: var(--forest-soft);
+      color: var(--forest);
+      border-color: rgba(45,90,60,0.3);
+    }
+    .badge-muted {
+      background: rgba(107,87,66,0.12);
+      color: var(--ink-muted);
+      border-color: var(--border);
+    }
+
+    /* Thumbnails */
+    .thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* Price Value */
+    .price-val {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    /* Royal SOLD Stamp */
+    .sold-stamp {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 68px;
+      height: 68px;
+      pointer-events: none;
+      transform: rotate(-14deg);
+      opacity: 0.92;
+      z-index: 2;
+    }
+    .sold-stamp.pop {
+      animation: stampSlam 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+    @keyframes stampSlam {
+      0% { transform: scale(2.1) rotate(-26deg); opacity: 0; }
+      65% { transform: scale(0.92) rotate(-12deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-14deg); opacity: 0.92; }
+    }
+
+    /* Gold Dust Particle */
+    .gold-dust {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      pointer-events: none;
+      z-index: 1200;
+      animation: dustBurst 0.9s ease-out forwards;
+    }
+    @keyframes dustBurst {
+      0% { transform: translate(0,0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+    }
+
+    /* Floating Feather for Trash Bin */
+    .floating-feather {
+      position: fixed;
+      bottom: 84px;
+      right: 28px;
+      font-size: 2rem;
+      pointer-events: none;
+      z-index: 1300;
+      animation: featherFloat 2.6s ease-out forwards;
+    }
+    @keyframes featherFloat {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+      12% { opacity: 1; }
+      40% { transform: translate(-45px, -90px) rotate(-18deg); }
+      70% { transform: translate(20px, -180px) rotate(14deg); }
+      100% { transform: translate(-25px, -290px) rotate(-22deg); opacity: 0; }
+    }
+
+    /* Tumbling Dust Mote Easter Egg */
+    #dust-mote {
+      position: fixed;
+      bottom: calc(var(--nav-height) + 6px + env(safe-area-inset-bottom));
+      left: -30px;
+      font-size: 1rem;
+      pointer-events: none;
+      z-index: 180;
+      display: none;
+    }
+    #dust-mote.rolling {
+      display: block;
+      animation: moteRoll 11s linear forwards;
+    }
+    @keyframes moteRoll {
+      0% { left: -24px; transform: translateY(0) rotate(0deg); opacity: 0.9; }
+      25% { transform: translateY(-6px) rotate(180deg); }
+      50% { transform: translateY(0) rotate(360deg); }
+      75% { transform: translateY(-5px) rotate(540deg); }
+      100% { left: calc(100vw + 24px); transform: translateY(0) rotate(720deg); opacity: 0.3; }
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 200;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border-strong);
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+    }
+    .bottom-nav::-webkit-scrollbar { display: none; }
+    .bottom-nav.hidden { display: none; }
+    .nav-btn {
+      flex: 0 0 auto;
+      min-width: 74px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      color: var(--ink-muted);
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+    .nav-btn .nav-ico { font-size: 1.18rem; line-height: 1.1; }
+    .nav-btn.active {
+      color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 14, 9, 0.65);
+      z-index: 1000;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.center { align-items: center; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      animation: sheetUp 0.2s ease;
+    }
+    @keyframes sheetUp { from { transform: translateY(18px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 { margin: 0; font-size: 1.1rem; }
+
+    /* Oracle Scroll Modal */
+    .oracle-scroll {
+      background: linear-gradient(180deg, var(--bg-card), var(--bg-elevated), var(--bg-card));
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 20px 18px;
+      text-align: center;
+      animation: unroll 0.35s ease;
+    }
+    @keyframes unroll {
+      0% { transform: scaleY(0.25); opacity: 0; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+    .oracle-fortune {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      line-height: 1.5;
+      color: var(--ink);
+      margin: 14px 0;
+      font-style: italic;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 1500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast.show { opacity: 1; }
+
+    /* Banner */
+    .banner {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--ink-muted);
+      font-family: var(--font-serif);
+      font-style: italic;
+    }
+
+    /* Settings Doodle */
+    .margin-doodle-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 20px 0 8px;
+    }
+    .margin-doodle-btn {
+      font-size: 1.25rem;
+      opacity: 0.42;
+      padding: 10px 18px;
+      border-radius: 999px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .margin-doodle-btn:active {
+      opacity: 0.85;
+      transform: scale(0.9);
+    }
+
+    /* Dark Mode Candle Doodle */
+    .candle-doodle-wrap {
+      display: none;
+      justify-content: center;
+      padding: 16px 0 6px;
+    }
+    body.dark .candle-doodle-wrap { display: flex; }
+    .candle-doodle-btn {
+      font-size: 1.4rem;
+      opacity: 0.72;
+      padding: 8px 16px;
+      border-radius: 999px;
+    }
+
+    /* Photo zoom */
+    #photo-zoom-img {
+      width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Utility */
+    .muted { color: var(--ink-muted); font-size: 0.8rem; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mb-2 { margin-bottom: 8px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .summary-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      text-align: center;
+    }
+    .summary-box .val { font-family: var(--font-serif); font-weight: 700; font-size: 0.98rem; }
+    .summary-box .lbl { font-size: 0.68rem; color: var(--ink-muted); text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div id="candle-flicker-overlay"></div>
+  <div id="toast"></div>
+  <div id="dust-mote">✨</div>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-brand">
+      <h1 class="app-title">Two Much Stuff</h1>
+      <p class="app-greeting" id="app-greeting">May the shelves stay tidy today.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" title="Settings" onclick="switchTab('settings')">⚙️</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Smart Monthly Backup Reminder -->
+    <div id="backup-reminder-banner" class="banner" style="display:none;">
+      <span>📜 Over 30 days since your last backup.</span>
+      <button class="btn btn-sm btn-primary" onclick="exportBackup()">Backup</button>
+    </div>
+
+    <!-- ==================== TAB 1: PRICE CHART ==================== -->
+    <section id="tab-price" class="tab-view active">
+      <button class="btn-oracle" onclick="openAppraisalOracle()">
+        ✦ Consult the Appraisal Oracle ✦
+      </button>
+
+      <div class="section-head">
+        <h2>Price Chart</h2>
+        <button class="btn btn-primary btn-sm" onclick="openPriceModal()">+ Add Item</button>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="price-search" placeholder="Search items, notes, or categories..." oninput="renderPriceChart()" />
+      </div>
+
+      <div class="chips-scroll" id="price-category-chips"></div>
+
+      <div class="flex-between mb-2">
+        <span class="muted" id="price-count">0 items</span>
+        <select id="price-sort" style="width:auto; padding:5px 8px; font-size:0.78rem;" onchange="renderPriceChart()">
+          <option value="updated">Sort: Recently Updated</option>
+          <option value="az">Sort: A–Z</option>
+          <option value="price">Sort: Price (Low–High)</option>
+          <option value="stale">Sort: Stale First</option>
+        </select>
+      </div>
+
+      <div id="price-list"></div>
+    </section>
+
+    <!-- ==================== TAB 2: RESALE LEDGER ==================== -->
+    <section id="tab-ledger" class="tab-view">
+      <div class="section-head">
+        <h2>Resale Ledger</h2>
+        <div id="ledger-title-badge"></div>
+      </div>
+
+      <div class="summary-grid" id="ledger-summary"></div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab active" id="ledger-sub-active" onclick="setLedgerSubTab('active')">Active</button>
+        <button class="sub-tab" id="ledger-sub-sold" onclick="setLedgerSubTab('sold')">Sold</button>
+      </div>
+
+      <div class="flex-between mb-2">
+        <span class="muted" id="ledger-count">0 listings</span>
+        <button class="btn btn-primary btn-sm" onclick="openLedgerModal()">+ New Batch</button>
+      </div>
+
+      <div id="ledger-list"></div>
+    </section>
+
+    <!-- ==================== TAB 3: CUSTOMERS & REQUESTS ==================== -->
+    <section id="tab-customers" class="tab-view">
+      <div class="section-head">
+        <h2>Customers & Requests</h2>
+        <div class="row-wrap">
+          <button class="btn btn-sm" onclick="openCustomerModal()">+ Customer</button>
+          <button class="btn btn-primary btn-sm" onclick="openRequestModal()">+ Request</button>
+        </div>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab active" id="cust-sub-requests" onclick="setCustSubTab('requests')">Looking For</button>
+        <button class="sub-tab" id="cust-sub-db" onclick="setCustSubTab('db')">Customer List</button>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="cust-search" placeholder="Search requests or customers..." oninput="renderCustomers()" />
+      </div>
+
+      <div id="cust-filter-row" class="chips-scroll">
+        <button class="chip active" data-filter="all" onclick="setRequestFilter('all')">All</button>
+        <button class="chip" data-filter="One-Time" onclick="setRequestFilter('One-Time')">One-Time</button>
+        <button class="chip" data-filter="Constant" onclick="setRequestFilter('Constant')">Constant</button>
+      </div>
+
+      <div id="customers-list"></div>
+    </section>
+
+    <!-- ==================== TAB 4: SHOP LOG / NOTES ==================== -->
+    <section id="tab-log" class="tab-view">
+      <div class="section-head">
+        <h2>Shop Log</h2>
+        <div class="row-wrap">
+          <button class="btn btn-sm" id="weathervane-btn" onclick="openWeathervaneModal()" title="Shopkeeper's Mood Weathervane">
+            🌤️ Mood
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="openLogModal()">+ New Note</button>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="log-search" placeholder="Search shop notes..." oninput="renderShopLog()" />
+      </div>
+
+      <div id="log-list"></div>
+
+      <!-- Dark Mode Candle Flicker Easter Egg -->
+      <div class="candle-doodle-wrap">
+        <button class="candle-doodle-btn" title="Candle" onclick="triggerCandleFlicker()">🕯️</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: CALENDAR & EVENTS ==================== -->
+    <section id="tab-calendar" class="tab-view" onclick="maybeDropDustMote(event)">
+      <div class="section-head">
+        <h2>Calendar & Events</h2>
+        <div class="row-wrap">
+          <label class="btn btn-sm" style="cursor:pointer;">
+            Import .ics
+            <input type="file" accept=".ics,text/calendar" style="display:none;" onchange="importICSFile(event)" />
+          </label>
+          <button class="btn btn-primary btn-sm" onclick="openEventModal()">+ Event</button>
+        </div>
+      </div>
+
+      <div id="calendar-list"></div>
+      <div class="empty-state" style="padding:18px 8px; font-size:0.78rem; opacity:0.65;">
+        Built-in U.S. holidays (2026–2028) included offline.
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: STORE SALES & EVENTS ==================== -->
+    <section id="tab-sales" class="tab-view">
+      <div class="section-head">
+        <h2>Store Sales & Events</h2>
+        <button class="btn btn-primary btn-sm" onclick="openSaleModal()">+ New Sale</button>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab active" id="sales-sub-upcoming" onclick="setSalesSubTab('upcoming')">Upcoming / Active</button>
+        <button class="sub-tab" id="sales-sub-past" onclick="setSalesSubTab('past')">Past</button>
+      </div>
+
+      <div id="sales-list"></div>
+    </section>
+
+    <!-- ==================== TAB 7: SETTINGS ==================== -->
+    <section id="tab-settings" class="tab-view">
+      <div class="section-head">
+        <h2>Settings</h2>
+        <div id="settings-title-badge"></div>
+      </div>
+
+      <!-- Theme & Sound -->
+      <div class="card">
+        <h3 class="serif" style="margin:0 0 10px;">Scriptorium Preferences</h3>
+        <div class="flex-between mb-2">
+          <div>
+            <strong>Theme Mode</strong>
+            <div class="muted" id="theme-label">Morning Vellum (Light)</div>
+          </div>
+          <button class="btn btn-sm" onclick="toggleTheme()">Switch Theme</button>
+        </div>
+        <hr class="divider" />
+        <div class="flex-between">
+          <div>
+            <strong>Sound Effects</strong>
+            <div class="muted">Stamp, Oracle, Title chime, Candle, Feather, Pen</div>
+          </div>
+          <button class="btn btn-sm" id="sound-toggle-btn" onclick="toggleSound()">ON</button>
+        </div>
+      </div>
+
+      <!-- Category Manager -->
+      <div class="card">
+        <div class="flex-between mb-2">
+          <h3 class="serif" style="margin:0;">Category Manager</h3>
+          <button class="btn btn-sm btn-primary" onclick="addCategoryPrompt()">+ Add</button>
+        </div>
+        <div id="category-manager-list"></div>
+      </div>
+
+      <!-- Custom Oracle Management -->
+      <div class="card">
+        <h3 class="serif" style="margin:0 0 8px;">Custom Oracle Scrolls</h3>
+        <div class="muted mb-2" id="oracle-pool-stats">2,500 built-in + 0 custom lines</div>
+        <div class="row-wrap">
+          <button class="btn btn-sm" onclick="openCustomOracleModal()">+ Add Manually</button>
+          <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+            Import Extra Scroll
+            <input type="file" accept=".txt,.json,text/plain,application/json" style="display:none;" onchange="importOracleScroll(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 30-Day Trash Bin -->
+      <div class="card">
+        <div class="flex-between mb-2">
+          <h3 class="serif" style="margin:0;">30-Day Trash Bin</h3>
+          <button class="btn btn-sm btn-wax" onclick="emptyTrashBin()">Empty Bin</button>
+        </div>
+        <div id="trash-list"></div>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="card">
+        <h3 class="serif" style="margin:0 0 8px;">Backup & Safety Net</h3>
+        <div class="muted mb-2" id="last-backup-label">Last backup: Never</div>
+        <div class="row-wrap">
+          <button class="btn btn-primary btn-sm" onclick="exportBackup()">Export Backup (.json)</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            Import Backup
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackup(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="muted" style="text-align:center; margin-top:10px;">
+        Two Much Stuff v2.9 • 100% Offline Local Storage
+      </div>
+
+      <!-- Hidden Margin Doodle Easter Egg -->
+      <div class="margin-doodle-wrap">
+        <button class="margin-doodle-btn" aria-label="Margin leaf" onclick="tapMarginDoodle()">🌿</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- PINNED SIDE-SCROLLING BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <button class="nav-btn active" data-tab="price" onclick="switchTab('price')">
+      <span class="nav-ico">🏷️</span><span>Price Chart</span>
+    </button>
+    <button class="nav-btn" data-tab="ledger" onclick="switchTab('ledger')">
+      <span class="nav-ico">📒</span><span>Ledger</span>
+    </button>
+    <button class="nav-btn" data-tab="customers" onclick="switchTab('customers')">
+      <span class="nav-ico">👥</span><span>Customers</span>
+    </button>
+    <button class="nav-btn" data-tab="log" onclick="switchTab('log')">
+      <span class="nav-ico">✒️</span><span>Shop Log</span>
+    </button>
+    <button class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
+      <span class="nav-ico">📅</span><span>Calendar</span>
+    </button>
+    <button class="nav-btn" data-tab="sales" onclick="switchTab('sales')">
+      <span class="nav-ico">🎪</span><span>Store Sales</span>
+    </button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <span class="nav-ico">⚙️</span><span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- UNIVERSAL MODAL -->
+  <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet" id="modal-sheet"></div>
+  </div>
+
+  <script>
+    /* ============================================================
+       OFFLINE PERSISTENCE & STATE
+       ============================================================ */
+    const STORAGE_KEY = 'two_much_stuff_v29';
+
+    function defaultState() {
+      return {
+        settings: {
+          theme: 'light',
+          soundEnabled: true,
+          lastBackup: null,
+          moodByDate: {}
+        },
+        categories: ['General', 'Books & Media', 'Clothing', 'Home & Kitchen', 'Furniture', 'Tools & Hardware', 'Collectibles', 'Toys & Games'],
+        prices: [],
+        ledger: [],
+        customers: [],
+        requests: [],
+        logs: [],
+        events: [],
+        sales: [],
+        trash: [],
+        customOracle: [],
+        easterEgg: {
+          doodleCount: 0,
+          unlockedTitleIndex: -1,
+          prestigeCycle: 0
+        }
+      };
+    }
+
+    let state = loadState();
+    let currentTab = 'price';
+    let priceFilterCat = 'All';
+    let ledgerSubTab = 'active';
+    let custSubTab = 'requests';
+    let reqFilter = 'all';
+    let salesSubTab = 'upcoming';
+    let lastStampedId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return Object.assign(defaultState(), parsed, {
+          settings: Object.assign(defaultState().settings, parsed.settings || {}),
+          easterEgg: Object.assign(defaultState().easterEgg, parsed.easterEgg || {})
+        });
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage almost full! Export a backup soon.');
+      }
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    /* ============================================================
+       SOUND EFFECTS ENGINE (100% OFFLINE WEB AUDIO API)
+       ============================================================ */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!state.settings.soundEnabled) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function createNoiseBuffer(ctx, duration) {
+      const len = Math.floor(ctx.sampleRate * duration);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      return buf;
+    }
+
+    function playStampSound() {
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(145, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.19);
+    }
+
+    function playPenScratchSound() {
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const src = ctx.createBufferSource();
+      src.buffer = createNoiseBuffer(ctx, 0.12);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(3200, now);
+      filter.Q.setValueAtTime(2.5, now);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      src.connect(filter).connect(gain).connect(ctx.destination);
+      src.start(now);
+    }
+
+    function playCandleWhooshSound() {
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const src = ctx.createBufferSource();
+      src.buffer = createNoiseBuffer(ctx, 0.65);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(280, now);
+      filter.frequency.exponentialRampToValueAtTime(950, now + 0.2);
+      filter.frequency.exponentialRampToValueAtTime(180, now + 0.65);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.18, now + 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+      src.connect(filter).connect(gain).connect(ctx.destination);
+      src.start(now);
+    }
+
+    function playTrashSwooshSound() {
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const src = ctx.createBufferSource();
+      src.buffer = createNoiseBuffer(ctx, 0.5);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(600, now);
+      filter.frequency.exponentialRampToValueAtTime(2200, now + 0.45);
+      filter.Q.setValueAtTime(1.2, now);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+      src.connect(filter).connect(gain).connect(ctx.destination);
+      src.start(now);
+    }
+
+    function playTitleUnlockSound() {
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.09);
+        gain.gain.setValueAtTime(0.001, now + i * 0.09);
+        gain.gain.linearRampToValueAtTime(0.22, now + i * 0.09 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.65);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now + i * 0.09);
+        osc.stop(now + i * 0.09 + 0.7);
+      });
+    }
+
+    function playOracleSound(rarity) {
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      // Parchment rustle
+      const src = ctx.createBufferSource();
+      src.buffer = createNoiseBuffer(ctx, 0.22);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1900, now);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.1, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      src.connect(filter).connect(ng).connect(ctx.destination);
+      src.start(now);
+
+      // Rarity-tiered mystical chime
+      const chords = {
+        'Common': [587.33],
+        'Uncommon': [587.33, 880.0],
+        'Rare': [440.0, 554.37, 659.25, 880.0],
+        'Ultra-Rare': [523.25, 659.25, 783.99, 1046.5, 1318.5]
+      };
+      const notes = chords[rarity] || chords['Common'];
+      notes.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = rarity === 'Ultra-Rare' ? 'sine' : 'triangle';
+        const t = now + 0.14 + idx * (rarity === 'Ultra-Rare' ? 0.08 : 0.07);
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.16, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t + (rarity === 'Common' ? 0.45 : 0.85));
+        osc.connect(g).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.9);
+      });
+    }
+
+    /* ============================================================
+       HIDDEN POOLS (2,500 ORACLE, 500 FAREWELLS, 50 SECRET TITLES)
+       Generated programmatically for zero bloat & zero duplicates.
+       ============================================================ */
+    const SEAL_COLORS = ['#8b1e1e', '#2d5a3c', '#234575', '#5b2d6b', '#b8860b', '#9e4722', '#266161', '#6b2a3c'];
+
+    function toRoman(num) {
+      const vals = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+      let res = '';
+      for (const [v, s] of vals) { while (num >= v) { res += s; num -= v; } }
+      return res || 'I';
+    }
+
+    const SECRET_TITLES = [
+      'Dust Apprentice','Bin Watcher','Tag Tyro','Shelf Sorter','Corner Clerk',
+      'Vellum Runner','Copper Counter','Box Opener','Crate Keeper','Rummage Scout',
+      'Hanger Wrangler','Label Scribe','Aisle Steward','Latch Inspector','Jar Appraiser',
+      'Drawer Delver','Trunk Scholar','Attic Listener','Barn Sleuth','Porch Finder',
+      'Flea Philosopher','Estate Chronicler','Relic Tender','Curio Guard','Brass Polisher',
+      'Porcelain Seer','Quilt Archivist','Loom Warden','Tin Savant','Clock Whisperer',
+      'Ledger Cantor','Sealing Squire','Wax Artisan','Coin Weigher','Scale Magister',
+      'Vault Curator','Hall Keeper','Scroll Master','Guild Broker','Market Oracle',
+      'Grand Appraiser','Elder of Bins','High Archivist','Sovereign Sorter','Lord of Shelves',
+      'Keeper of Odds','Master of Ends','Prime Relicarian','Mythic Merchant','Crown of Clutter'
+    ];
+
+    function thresholdForTitle(idx) {
+      if (idx < 10) return (idx + 1) * 5;
+      if (idx < 25) return 50 + (idx - 9) * 35;
+      return 575 + (idx - 24) * 125;
+    }
+
+    function buildOraclePool() {
+      const pool = [];
+      const seen = new Set();
+      const openings = [
+        'Price it','Mark it','Stamp it','List it','Tag it','Value it','Shelve it','Set it at','Whisper to it and ask','Hold it to the light and price it',
+        'Ask','Double the first guess and mark it','Round bravely to','Let the ledger decree','The ancient scales say','Trust your gut at','Offer it boldly for','Slip it out at',
+        'By candlelight it reads','In morning sun it shines as','Give it a fresh ribbon and','Place it near the register for','Save your sighs and tag it','Bless the box and try','Weigh the nostalgia at'
+      ];
+      const subjects = [
+        'a clean thrift find','a sturdy old treasure','a slightly dusty classic','a box-lot survivor','a charming oddity',
+        'a forgotten kitchen hero','a quiet bookshelf gem','a well-loved conversation piece','a mystery wrapped in tissue','a stubbornly cute knick-knack',
+        'a relic from the back table','a weekend estate marvel','a surprisingly heavy piece','a vintage whimsy','a rainy-day impulse buy',
+        'a shelf-worthy curiosity','a noble hand-me-down','a slightly chipped heirloom','a cabinet-ready keepsake','a grand donation-bin pick'
+      ];
+      const endings = [
+        '— and do not flinch at the counter.','— somebody has been looking for this exact thing.','— firm until Friday, gentle on Sunday.','— the right buyer will smile immediately.','— no lower without a good story.',
+        '— let it rest on the eye-level shelf.','— it practically sells itself once dusted.','— price it fair and keep the line moving.','— pair it with a tiny note for charm.','— tomorrow you will be glad you checked.',
+        '— someone will ask if you take half, stay kind.','— a bargain for them, a win for the ledger.','— keep the change jar ready.','— fortune favors the tidy tag.','— mark it cleanly and walk away.'
+      ];
+      const priceHints = ['$1','$2','$3','$4','$5','$6','$7','$8','$10','$12','$15','$18','$20','$24','$25','$28','$30','$35','$40','$45'];
+
+      let i = 0;
+      outer: for (let o = 0; o < openings.length; o++) {
+        for (let s = 0; s < subjects.length; s++) {
+          for (let e = 0; e < endings.length; e++) {
+            const p = priceHints[(o + s + e) % priceHints.length];
+            const text = `${openings[o]} ${p} for ${subjects[s]} ${endings[e]}`;
+            if (!seen.has(text)) {
+              seen.add(text);
+              let rarity = 'Common';
+              const r = i % 100;
+              if (r >= 97) rarity = 'Ultra-Rare';
+              else if (r >= 85) rarity = 'Rare';
+              else if (r >= 60) rarity = 'Uncommon';
+              pool.push({ text, rarity });
+              i++;
+              if (pool.length >= 2500) break outer;
+            }
+          }
+        }
+      }
+      return pool;
+    }
+
+    function buildFarewellPool() {
+      const a = ['Released to','Sent gently to','Committed unto','Returned unto','Wafted off toward','Given over to','Dispatched to','Blessed on its way to','Drifted softly into','Folded into'];
+      const b = ['the quiet ether','a far better barn','the great back room','forgotten parchment','the wind outside','another chapter','peaceful silence','the dust of yore','the attic above','lighter shelves'];
+      const c = ['May it rest lightly.','One less box to lift.','Room made for better finds.','The ledger forgets cleanly.','Space breathes easier now.'];
+      const out = [];
+      for (let i = 0; i < a.length; i++) {
+        for (let j = 0; j < b.length; j++) {
+          for (let k = 0; k < c.length; k++) {
+            out.push(`${a[i]} ${b[j]}. ${c[k]}`);
+          }
+        }
+      }
+      return out; // 10*10*5 = 500 unique farewells
+    }
+
+    const BUILTIN_ORACLE = buildOraclePool();
+    const FAREWELL_POOL = buildFarewellPool();
+
+    /* ============================================================
+       MIDNIGHT SCRIBE GREETING
+       ============================================================ */
+    function updateGreeting() {
+      const h = new Date().getHours();
+      const el = document.getElementById('app-greeting');
+      if (h >= 23 || h < 5) {
+        const nights = [
+          'Burning the midnight oil, Archivist?',
+          'The shop sleeps, yet the ledger glows.',
+          'Quiet hours in the candlelit scriptorium.',
+          'A late tally for the faithful keeper.'
+        ];
+        el.textContent = nights[new Date().getDate() % nights.length];
+      } else {
+        el.textContent = 'May the shelves stay tidy today.';
+      }
+    }
+
+    /* ============================================================
+       NAVIGATION & THEME
+       ============================================================ */
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-view').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('tab-' + tab);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      renderAll();
+    }
+
+    function applyTheme() {
+      const dark = state.settings.theme === 'dark';
+      document.body.classList.toggle('dark', dark);
+      const lbl = document.getElementById('theme-label');
+      if (lbl) lbl.textContent = dark ? 'Candlelit Scriptorium (Dark)' : 'Morning Vellum (Light)';
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = dark ? '#18130e' : '#f5efe0';
+    }
+
+    function toggleTheme() {
+      state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    }
+
+    function toggleSound() {
+      state.settings.soundEnabled = !state.settings.soundEnabled;
+      saveState();
+      document.getElementById('sound-toggle-btn').textContent = state.settings.soundEnabled ? 'ON' : 'OFF';
+    }
+
+    /* ============================================================
+       PHOTO COMPRESSION (CANVAS JPEG)
+       ============================================================ */
+    function compressPhoto(file, cb) {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const max = 640;
+          let w = img.width, h = img.height;
+          if (w > max || h > max) {
+            if (w > h) { h = Math.round(h * max / w); w = max; }
+            else { w = Math.round(w * max / h); h = max; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          cb(canvas.toDataURL('image/jpeg', 0.68));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function zoomPhoto(src) {
+      openModal(`
+        <div class="modal-header">
+          <h3>Photo</h3>
+          <button class="btn-icon" onclick="closeModal()">✕</button>
+        </div>
+        <img id="photo-zoom-img" src="${src}" alt="Item photo" />
+      `, true);
+    }
+
+    /* ============================================================
+       MODAL HELPERS
+       ============================================================ */
+    function openModal(html, centered = false) {
+      const bd = document.getElementById('modal-backdrop');
+      const sheet = document.getElementById('modal-sheet');
+      sheet.innerHTML = html;
+      bd.classList.toggle('center', centered);
+      bd.classList.add('open');
+      document.getElementById('bottom-nav').classList.add('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.remove('open');
+      document.getElementById('bottom-nav').classList.remove('hidden');
+    }
+
+    /* ============================================================
+       TITLE BADGE (SHARED BETWEEN SETTINGS & RESALE LEDGER)
+       ============================================================ */
+    function renderTitleBadge() {
+      const ee = state.easterEgg;
+      const html = ee.unlockedTitleIndex < 0 ? '' : (() => {
+        const title = SECRET_TITLES[ee.unlockedTitleIndex] || SECRET_TITLES[SECRET_TITLES.length - 1];
+        const roman = toRoman(ee.prestigeCycle + 1);
+        const color = SEAL_COLORS[ee.prestigeCycle % SEAL_COLORS.length];
+        return `<span class="scroll-title-badge"><span>${esc(title)}</span><span class="wax-seal-mini" style="background:${color};">${roman}</span></span>`;
+      })();
+      const b1 = document.getElementById('ledger-title-badge');
+      const b2 = document.getElementById('settings-title-badge');
+      if (b1) b1.innerHTML = html;
+      if (b2) b2.innerHTML = html;
+    }
+
+    function tapMarginDoodle() {
+      // Silent on tap; plays chime ONLY on unlock or Roman numeral advancement
+      const ee = state.easterEgg;
+      ee.doodleCount++;
+      let unlocked = false;
+
+      if (ee.unlockedTitleIndex < SECRET_TITLES.length - 1) {
+        const nextIdx = ee.unlockedTitleIndex + 1;
+        if (ee.doodleCount >= thresholdForTitle(nextIdx)) {
+          ee.unlockedTitleIndex = nextIdx;
+          unlocked = true;
+        }
+      } else {
+        const base = thresholdForTitle(SECRET_TITLES.length - 1);
+        const extra = ee.doodleCount - base;
+        const cycle = Math.floor(extra / 500);
+        if (cycle > ee.prestigeCycle) {
+          ee.prestigeCycle = cycle;
+          unlocked = true;
+        }
+      }
+      saveState();
+      if (unlocked) {
+        playTitleUnlockSound();
+        renderTitleBadge();
+        showToast('New scroll title unlocked!');
+      }
+    }
+
+    /* ============================================================
+       APPRAISAL ORACLE
+       ============================================================ */
+    function openAppraisalOracle() {
+      const all = BUILTIN_ORACLE.concat(state.customOracle || []);
+      const roll = Math.random() * 100;
+      let targetRarity = 'Common';
+      if (roll >= 97) targetRarity = 'Ultra-Rare';
+      else if (roll >= 85) targetRarity = 'Rare';
+      else if (roll >= 60) targetRarity = 'Uncommon';
+
+      let tierPool = all.filter(o => o.rarity === targetRarity);
+      if (!tierPool.length) tierPool = all;
+      const pick = tierPool[Math.floor(Math.random() * tierPool.length)];
+      playOracleSound(pick.rarity);
+
+      openModal(`
+        <div class="oracle-scroll">
+          <span class="badge">${esc(pick.rarity)}</span>
+          <div class="oracle-fortune">“${esc(pick.text)}”</div>
+          <div class="row-wrap" style="justify-content:center;">
+            <button class="btn btn-sm" onclick="openAppraisalOracle()">Draw Again</button>
+            <button class="btn btn-primary btn-sm" onclick="closeModal()">Close Scroll</button>
+          </div>
+        </div>
+      `, true);
+    }
+
+    /* ============================================================
+       TAB 1: PRICE CHART
+       ============================================================ */
+    function isStale(iso) {
+      if (!iso) return false;
+      return (Date.now() - new Date(iso).getTime()) > 365 * 24 * 60 * 60 * 1000;
+    }
+
+    function formatPrice(item) {
+      if (item.priceType === 'range') return `$${item.priceMin || 0} – $${item.priceMax || 0}`;
+      if (item.priceType === 'custom') return item.priceCustom || 'Custom';
+      return `$${Number(item.priceFixed || 0).toFixed(2)}`;
+    }
+
+    function renderPriceChart() {
+      const chips = document.getElementById('price-category-chips');
+      const cats = ['All'].concat(state.categories);
+      chips.innerHTML = cats.map(c =>
+        `<button class="chip ${priceFilterCat === c ? 'active' : ''}" onclick="priceFilterCat='${esc(c).replace(/'/g,"\\'")}'; renderPriceChart();">${esc(c)}</button>`
+      ).join('');
+
+      const q = (document.getElementById('price-search').value || '').toLowerCase();
+      const sort = document.getElementById('price-sort').value;
+      let items = state.prices.filter(it => {
+        if (priceFilterCat !== 'All' && it.category !== priceFilterCat) return false;
+        if (!q) return true;
+        return (it.name + ' ' + it.category + ' ' + (it.notes || '')).toLowerCase().includes(q);
+      });
+
+      items.sort((a, b) => {
+        if (sort === 'az') return a.name.localeCompare(b.name);
+        if (sort === 'price') return (Number(a.priceFixed || a.priceMin || 0)) - (Number(b.priceFixed || b.priceMin || 0));
+        if (sort === 'stale') return (isStale(b.reviewedAt || b.updatedAt) ? 1 : 0) - (isStale(a.reviewedAt || a.updatedAt) ? 1 : 0);
+        return new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt);
+      });
+
+      document.getElementById('price-count').textContent = `${items.length} item${items.length === 1 ? '' : 's'}`;
+      const list = document.getElementById('price-list');
+      if (!items.length) {
+        list.innerHTML = `<div class="empty-state">No price entries yet. Tap “+ Add Item” to begin your chart.</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(it => {
+        const stale = isStale(it.reviewedAt || it.updatedAt);
+        return `
+          <div class="card">
+            <div class="row" style="align-items:flex-start;">
+              ${it.photo ? `<img class="thumb" src="${it.photo}" onclick="zoomPhoto('${it.photo}')" />` : ''}
+              <div style="flex:1; min-width:0;">
+                <div class="flex-between">
+                  <strong class="serif" style="font-size:1rem;">${esc(it.name)}</strong>
+                  <span class="price-val">${esc(formatPrice(it))}</span>
+                </div>
+                <div class="row-wrap mt-2">
+                  <span class="badge badge-muted">${esc(it.category)}</span>
+                  ${it.archived ? `<span class="badge badge-muted">Archived</span>` : ''}
+                  ${stale ? `<span class="badge badge-stale">Stale (12m+)</span>` : ''}
+                </div>
+                ${it.notes ? `<div class="muted mt-2">${esc(it.notes)}</div>` : ''}
+                <div class="flex-between mt-2">
+                  <span class="muted" style="font-size:0.72rem;">Updated ${fmtDate(it.updatedAt || it.createdAt)}</span>
+                  <div class="row-wrap">
+                    ${stale ? `<button class="btn btn-sm btn-forest" onclick="markPriceReviewed('${it.id}')">Mark Reviewed</button>` : ''}
+                    <button class="btn btn-sm" onclick="openPriceModal('${it.id}')">Edit</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function markPriceReviewed(id) {
+      const it = state.prices.find(x => x.id === id);
+      if (!it) return;
+      it.reviewedAt = new Date().toISOString();
+      it.updatedAt = it.reviewedAt;
+      saveState();
+      playPenScratchSound();
+      renderPriceChart();
+      showToast('Marked reviewed');
+    }
+
+    let tempPhoto = null;
+    function openPriceModal(id) {
+      const it = id ? state.prices.find(x => x.id === id) : null;
+      tempPhoto = it ? (it.photo || null) : null;
+      const catOpts = state.categories.map(c => `<option value="${esc(c)}" ${it && it.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('');
+      const pt = it ? it.priceType : 'fixed';
+      const historyHtml = (it && it.history && it.history.length)
+        ? `<div class="mt-3"><label class="field-label">Price History</label>` + it.history.slice(-5).reverse().map(h => `<div class="muted">• ${esc(h.label)} (${fmtDate(h.date)})</div>`).join('') + `</div>`
+        : '';
+
+      openModal(`
+        <div class="modal-header">
+          <h3>${it ? 'Edit Price Item' : 'New Price Item'}</h3>
+          <button class="btn-icon" onclick="closeModal()">✕</button>
+        </div>
+        <label class="field-label">Item Name</label>
+        <input type="text" id="p-name" value="${esc(it ? it.name : '')}" placeholder="e.g., Cast Iron Skillet" />
+        <label class="field-label">Category</label>
+        <select id="p-cat">${catOpts}</select>
+        <label class="field-label">Price Type</label>
+        <select id="p-type" onchange="togglePriceInputs()">
+          <option value="fixed" ${pt==='fixed'?'selected':''}>Fixed Price</option>
+          <option value="range" ${pt==='range'?'selected':''}>Price Range</option>
+          <option value="custom" ${pt==='custom'?'selected':''}>Custom Text</option>
+        </select>
+        <div id="p-fixed-wrap" style="display:${pt==='fixed'?'block':'none'}">
+          <label class="field-label">Fixed Price ($)</label>
+          <input type="number" step="0.01" id="p-fixed" value="${it && it.priceFixed!=null ? it.priceFixed : ''}" />
+        </div>
+        <div id="p-range-wrap" class="row" style="display:${pt==='range'?'flex':'none'}">
+          <div><label class="field-label">Min ($)</label><input type="number" step="0.01" id="p-min" value="${it && it.priceMin!=null ? it.priceMin : ''}" /></div>
+          <div><label class="field-label">Max ($)</label><input type="number" step="0.01" id="p-max" value="${it && it.priceMax!=null ? it.priceMax : ''}" /></div>
+        </div>
+        <div id="p-custom-wrap" style="display:${pt==='custom'?'block':'none'}">
+          <label class="field-label">Custom Price Text</label>
+          <input type="text" id="p-custom" value="${esc(it ? (it.priceCustom||'') : '')}" placeholder="e.g., Make Offer / 3 for $1" />
+        </div>
+        <label class="field-label">Notes</label>
+        <textarea id="p-notes">${esc(it ? (it.notes||'') : '')}</textarea>
+        <label class="field-label">Photo (optional, compressed)</label>
+        <input type="file" accept="image/*" onchange="handleTempPhoto(event)" />
+        <div id="temp-photo-preview" class="mt-2">${tempPhoto ? `<img class="thumb" src="${tempPhoto}" />` : ''}</div>
+        <div class="row-wrap mt-3">
+          <label style="display:flex; align-items:center; gap:6px; font-size:0.85rem;">
+            <input type="checkbox" id="p-arch" ${it && it.archived ? 'checked' : ''} style="width:auto;" /> Archived
+          </label>
+        </div>
+        ${historyHtml}
+        <div class="row-wrap mt-3" style="justify-content:space-between;">
+          ${it ? `<button class="btn btn-wax btn-sm" onclick="softDelete('price','${it.id}')">Move to Trash</button>` : '<span></span>'}
+          <button class="btn btn-primary" onclick="savePriceItem('${it ? it.id : ''}')">Save</button>
+        </div>
+      `);
+    }
+
+    function togglePriceInputs() {
+      const t = document.getElementById('p-type').value;
+      document.getElementById('p-fixed-wrap').style.display = t === 'fixed' ? 'block' : 'none';
+      document.getElementById('p-range-wrap').style.display = t === 'range' ? 'flex' : 'none';
+      document.getElementById('p-custom-wrap').style.display = t === 'custom' ? 'block' : 'none';
+    }
+
+    function handleTempPhoto(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      compressPhoto(file, dataUrl => {
+        tempPhoto = dataUrl;
+        const p = document.getElementById('temp-photo-preview');
+        if (p) p.innerHTML = `<img class="thumb" src="${dataUrl}" />`;
+      });
+    }
+
+    function savePriceItem(id) {
+      const name = document.getElementById('p-name').value.trim();
+      if (!name) return showToast('Please enter an item name');
+      const now = new Date().toISOString();
+      const obj = {
+        id: id || uid(),
+        name,
+        category: document.getElementById('p-cat').value,
+        priceType: document.getElementById('p-type').value,
+        priceFixed: document.getElementById('p-fixed').value,
+        priceMin: document.getElementById('p-min').value,
+        priceMax: document.getElementById('p-max').value,
+        priceCustom: document.getElementById('p-custom').value,
+        notes: document.getElementById('p-notes').value.trim(),
+        photo: tempPhoto,
+        archived: document.getElementById('p-arch').checked,
+        updatedAt: now
+      };
+      if (id) {
+        const idx = state.prices.findIndex(x => x.id === id);
+        const prev = state.prices[idx];
+        const prevLabel = formatPrice(prev);
+        const newLabel = formatPrice(obj);
+        obj.createdAt = prev.createdAt;
+        obj.reviewedAt = prev.reviewedAt || now;
+        obj.history = prev.history ? [...prev.history] : [];
+        if (prevLabel !== newLabel) obj.history.push({ label: prevLabel, date: now });
+        state.prices[idx] = obj;
+      } else {
+        obj.createdAt = now;
+        obj.reviewedAt = now;
+        obj.history = [];
+        state.prices.unshift(obj);
+      }
+      saveState();
+      closeModal();
+      renderPriceChart();
+    }
+
+    /* ============================================================
+       TAB 2: RESALE LEDGER
+       ============================================================ */
+    function setLedgerSubTab(sub) {
+      ledgerSubTab = sub;
+      document.getElementById('ledger-sub-active').classList.toggle('active', sub === 'active');
+      document.getElementById('ledger-sub-sold').classList.toggle('active', sub === 'sold');
+      renderLedger();
+    }
+
+    function spawnGoldDust() {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      for (let i = 0; i < 16; i++) {
+        const d = document.createElement('div');
+        d.className = 'gold-dust';
+        const ang = (Math.PI * 2 * i) / 16;
+        const dist = 45 + Math.random() * 65;
+        d.style.left = cx + 'px';
+        d.style.top = cy + 'px';
+        d.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+        d.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+        document.body.appendChild(d);
+        setTimeout(() => d.remove(), 950);
+      }
+    }
+
+    function soldStampSVG(animate) {
+      return `
+        <svg class="sold-stamp ${animate ? 'pop' : ''}" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="44" fill="#8b1e1e" stroke="#f5efe0" stroke-width="3" stroke-dasharray="6,3"/>
+          <circle cx="50" cy="50" r="35" fill="none" stroke="#f5efe0" stroke-width="1.5"/>
+          <text x="50" y="57" text-anchor="middle" fill="#fdf6e9" font-family="Georgia, serif" font-weight="bold" font-size="22" letter-spacing="2">SOLD</text>
+        </svg>`;
+    }
+
+    function renderLedger() {
+      renderTitleBadge();
+      let totalRev = 0, totalCost = 0, totalSoldQty = 0;
+      state.ledger.forEach(b => {
+        const soldQty = (b.qtyTotal || 1) - (b.qtyRemaining || 0);
+        totalSoldQty += soldQty;
+        totalCost += soldQty * Number(b.unitCost || 0);
+        totalRev += Number(b.totalRevenue || 0);
+      });
+      const profit = totalRev - totalCost;
+      document.getElementById('ledger-summary').innerHTML = `
+        <div class="summary-box"><div class="val">$${totalRev.toFixed(2)}</div><div class="lbl">Revenue</div></div>
+        <div class="summary-box"><div class="val" style="color:${profit>=0?'var(--forest)':'var(--wax)'};">$${profit.toFixed(2)}</div><div class="lbl">Profit</div></div>
+        <div class="summary-box"><div class="val">${totalSoldQty}</div><div class="lbl">Sold Units</div></div>
+      `;
+
+      const list = state.ledger.filter(b => ledgerSubTab === 'sold' ? b.qtyRemaining <= 0 : b.qtyRemaining > 0);
+      document.getElementById('ledger-count').textContent = `${list.length} listing${list.length === 1 ? '' : 's'}`;
+      const el = document.getElementById('ledger-list');
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-state">No ${ledgerSubTab} listings yet.</div>`;
+        return;
+      }
+
+      el.innerHTML = list.map(b => {
+        const isSold = b.qtyRemaining <= 0;
+        const soldQty = (b.qtyTotal || 1) - (b.qtyRemaining || 0);
+        const batchProfit = Number(b.totalRevenue || 0) - soldQty * Number(b.unitCost || 0);
+        const anim = lastStampedId === b.id;
+        return `
+          <div class="card">
+            ${isSold ? soldStampSVG(anim) : ''}
+            <div class="row" style="align-items:flex-start;">
+              ${b.photo ? `<img class="thumb" src="${b.photo}" onclick="zoomPhoto('${b.photo}')" />` : ''}
+              <div style="flex:1; min-width:0; padding-right:${isSold?'66px':'0'};">
+                <strong class="serif" style="font-size:1rem;">${esc(b.name)}</strong>
+                <div class="muted mt-2">
+                  Qty: <strong>${b.qtyRemaining}</strong> / ${b.qtyTotal} remaining • Cost: $${Number(b.unitCost||0).toFixed(2)} • Ask: $${Number(b.askingPrice||0).toFixed(2)}
+                </div>
+                <div class="muted">
+                  Revenue: $${Number(b.totalRevenue||0).toFixed(2)} • Profit: <strong style="color:${batchProfit>=0?'var(--forest)':'var(--wax)'};">$${batchProfit.toFixed(2)}</strong>
+                </div>
+                <div class="row-wrap mt-2">
+                  ${!isSold ? `<button class="btn btn-sm btn-forest" onclick="openRecordSaleModal('${b.id}')">Record Sale</button>` : ''}
+                  <button class="btn btn-sm" onclick="openLedgerModal('${b.id}')">Edit</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lastStampedId = null;
+    }
+
+    function openLedgerModal(id) {
+      const b = id ? state.ledger.find(x => x.id === id) : null;
+      tempPhoto = b ? (b.photo || null) : null;
+      openModal(`
+        <div class="modal-header">
+          <h3>${b ? 'Edit Batch' : 'New Resale Batch'}</h3>
+          <button class="btn-icon" onclick="closeModal()">✕</button>
+        </div>
+        <label class="field-label">Item / Batch Title</label>
+        <input type="text" id="l-name" value="${esc(b ? b.name : '')}" />
+        <div class="row">
+          <div><label class="field-label">Total Qty</label><input type="number" id="l-qty" min="1" value="${b ? b.qtyTotal : 1}" /></div>
+          <div><label class="field-label">Remaining</label><input type="number" id="l-rem" min="0" value="${b ? b.qtyRemaining : 1}" /></div>
+        </div>
+        <div class="row">
+          <div><label class="field-label">Unit Cost ($)</label><input type="number" step="0.01" id="l-cost" value="${b ? (b.unitCost||0) : ''}" /></div>
+          <div><label class="field-label">Asking Price ($)</label><input type="number" step="0.01" id="l-ask" value="${b ? (b.askingPrice||0) : ''}" /></div>
+        </div>
+        <label class="field-label">Photo (optional)</label>
+        <input type="file" accept="image/*" onchange="handleTempPhoto(event)" />
+        <div id="temp-photo-preview" class="mt-2">${tempPhoto ? `<img class="thumb" src="${tempPhoto}" />` : ''}</div>
+        <div class="row-wrap mt-3" style="justify-content:space-between;">
+          ${b ? `<button class="btn btn-wax btn-sm" onclick="softDelete('ledger','${b.id}')">Move to Trash</button>` : '<span></span>'}
+          <button class="btn btn-primary" onclick="saveLedgerBatch('${b ? b.id : ''}')">Save</button>
+        </div>
+      `);
+    }
+
+    function saveLedgerBatch(id) {
+      const name = document.getElementById('l-name').value.trim();
+      if (!name) return showToast('Enter a title');
+      const qtyTotal = Math.max(1, parseInt(document.getElementById('l-qty').value || '1', 10));
+      const qtyRemaining = Math.max(0, parseInt(document.getElementById('l-rem').value || qtyTotal, 10));
+      const obj = {
+        id: id || uid(),
+        name, qtyTotal, qtyRemaining,
+        unitCost: Number(document.getElementById('l-cost').value || 0),
+        askingPrice: Number(document.getElementById('l-ask').value || 0),
+        totalRevenue: id ? (state.ledger.find(x => x.id === id).totalRevenue || 0) : 0,
+        photo: tempPhoto,
+        updatedAt: new Date().toISOString()
+      };
+      if (id) {
+        const idx = state.ledger.findIndex(x => x.id === id);
+        const wasOpen = state.ledger[idx].qtyRemaining > 0;
+        state.ledger[idx] = obj;
+        if (wasOpen && obj.qtyRemaining === 0) {
+          lastStampedId = obj.id;
+          playStampSound();
+          spawnGoldDust();
+        }
+      } else {
+        state.ledger.unshift(obj);
+      }
+      saveState();
+      closeModal();
+      renderLedger();
+    }
+
+    function openRecordSaleModal(id) {
+      const b = state.ledger.find(x => x.id === id);
+      if (!b) return;
+      openModal(`
+        <div class="modal-header">
+          <h3>Record Sale: ${esc(b.name)}</h3>
+          <button class="btn-icon" onclick="closeModal()">✕</button>
+        </div>
+        <div class="muted mb-2">${b.qtyRemaining} remaining in batch.</div>
+        <div class="row">
+          <div><label class="field-label">Qty Sold</label><input type="number" id="rs-qty" min="1" max="${b.qtyRemaining}" value="1" /></div>
+          <div><label class="field-label">Sold Price Each ($)</label><input type="number" step="0.01" id="rs-price" value="${b.askingPrice || ''}" /></div>
+        </div>
+        <div class="row-wrap mt-3" style="justify-content:flex-end;">
+          <button class="btn btn-forest" onclick="commitSale('${b.id}')">Complete Sale</button>
+        </div>
+      `);
+    }
+
+    function commitSale(id) {
+      const b = state.ledger.find(x => x.id === id);
+      if (!b) return;
+      const qty = Math.min(b.qtyRemaining, Math.max(1, parseInt(document.getElementById('rs-qty').value || '1', 10)));
+      const price = Number(document.getElementById('rs-price').value || 0);
+      b.qtyRemaining -= qty;
+      b.totalRevenue = Number(b.totalRevenue || 0) + qty * price;
+      b.updatedAt = new Date().toISOString();
+      if (b.qtyRemaining === 0) {
+        lastStampedId = b.id;
+        playStampSound();
+        spawnGoldDust();
+        ledgerSubTab = 'sold';
+        document.getElementById('ledger-sub-active').classList.remove('active');
+        document.getElementById('ledger-sub-sold').classList.add('active');
+      }
+      saveState();
+      closeModal();
+      renderLedger();
+    }
+
+    /* ============================================================
+       TAB 3: CUSTOMERS & REQUESTS
+       ============================================================ */
+    function setCustSubTab(sub) {
+      custSubTab = sub;
+      document.getElementById('cust-sub-requests').classList.toggle('active', sub === 'requests');
+      document.getElementById('cust-sub-db').classList.toggle('active', sub === 'db');
+      document.getElementById('cust-filter-row').style.display = sub === 'requests' ? 'flex' : 'none';
+      renderCustomers();
+    }
+
+    function setRequestFilter(f) {
+      reqFilter = f;
+      document.querySelectorAll('#cust-filter-row .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+      renderCustomers();
+    }
+
+    function renderCustomers() {
+      const q = (document.getElementById('cust-search').value || '').toLowerCase();
+      const el = document.getElementById('customers-list');
+      if (custSubTab === 'db') {
+        const list = state.customers.filter(c => !q || (c.name + ' ' + (c.contact||'') + ' ' + (c.notes||'')).toLowerCase().includes(q));
+        if (!list.length) { el.innerHTML = `<div class="empty-state">No customers saved yet.</div>`; return; }
+        el.innerHTML = list.map(c => `
+          <div class="card">
+            <div class="flex-between">
+              <strong class="serif">${esc(c.name)}</strong>
+              <button class="btn btn-sm" onclick="openCustomerModal('${c.id}')">Edit</button>
+            </div>
+            ${c.contact ? `<div class="muted mt-2">📞 ${esc(c.contact)}</div>` : ''}
+            ${c.notes ? `<div class="muted mt-2">${esc(c.notes)}</div>` : ''}
+          </div>
+        `).join('');
+        return;
+      }
+
+      const list = state.requests.filter(r => {
+        if (reqFilter !== 'all' && r.type !== reqFilter) return false;
+        const cust = state.customers.find(c => c.id === r.customerId);
+        const hay = (r.item + ' ' + (r.notes||'') + ' ' + (cust ? cust.name : '')).toLowerCase();
+        return !q || hay.includes(q);
+      });
+      if (!list.length) { el.innerHTML = `<div class="empty-state">No active requests yet.</div>`; return; }
+      el.innerHTML = list.map(r => {
+        const cust = state.customers.find(c => c.id === r.customerId);
+        return `
+          <div class="card" style="opacity:${r.fulfilled?0.6:1};">
+            <div class="flex-between">
+              <strong class="serif">${esc(r.item)}</strong>
+              <span class="badge ${r.type==='Constant'?'badge-forest':''}">${esc(r.type)}</span>
+            </div>
+            <div class="muted mt-2">For: <strong>${esc(cust ? cust.name : 'Walk-in')}</strong> ${r.notes ? '• ' + esc(r.notes) : ''}</div>
+            <div class="row-wrap mt-2" style="justify-content:flex-end;">
+              <button class="btn btn-sm" onclick="toggleFulfilled('${r.id}')">${r.fulfilled ? 'Reopen' : 'Mark Fulfilled'}</button>
+              <button class="btn btn-sm" onclick="openRequestModal('${r.id}')">Edit</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleFulfilled(id) {
+      const r = state.requests.find(x => x.id === id);
+      if (r) { r.fulfilled = !r.fulfilled; saveState(); renderCustomers(); }
+    }
+
+    function openCustomerModal(id) {
+      const c = id ? state.customers.find(x => x.id === id) : null;
+      openModal(`
+        <div class="modal-header">
+          <h3>${c ? 'Edit Customer' : 'New Customer'}</h3>
+          <button class="btn-icon" onclick="closeModal()">✕</button>
+        </div>
+        <label class="field-label">Name</label>
+        <input type="text" id="c-name" value="${esc(c ? c.name : '')}" />
+        <label class="field-label">Phone / Contact</label>
+        <input type="tel" id="c-contact" value="${esc(c ? (c.contact||'') : '')}" />
+        <label class="field-label">Notes</label>
+        <textarea id="c-notes">${esc(c ? (c.notes||'') : '')}</textarea>
+        <div class="row-wrap mt-3" style="justify-content:space-between;">
+          ${c ? `<button class="btn btn-wax btn-sm" onclick="softDelete('customer','${c.id}')">Delete</button>` : '<span></span>'}
+          <button class="btn btn-primary" onclick="saveCustomer('${c ? c.id : ''}')">Save</button>
+        </div>
+      `);
+    }
+
+    function saveCustomer(id) {
+      const name = document.getElementById('c-name').value.trim();
+      if (!name) return showToast('Name required');
+      const obj = { id: id || uid(), name, contact: document.getElementById('c-contact').value.trim(), notes: document.getElementById('c-notes').value.trim() };
+      if (id) { state.customers[state.customers.findIndex(x => x.id === id)] = obj; }
+      else state.customers.unshift(obj);
+      saveState(); closeModal(); renderCustomers();
+    }
+
+    function openRequestModal(id) {
+      const r = id ? state.requests.find(x => x.id === id) : null;
+      const opts = `<option value="">-- Walk-in / Unlinked --</option>` + state.customers.map(c => `<option value="${c.id}" ${r && r.customerId===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+      openModal(`
+        <div class="modal-header">
+          <h3>${r ? 'Edit Request' : 'New Request'}</h3>
+          <button class="btn-icon" onclick="closeModal()">✕</button>
+        </div>
+        <label class="field-label">Looking For</label>
+        <input type="text" id="r-item" value="${esc(r ? r.item : '')}" placeholder="e.g., Blue Pyrex bowls" />
+        <label class="field-label">Customer</label>
+        <select id="r-cust">${opts}</select>
+        <label class="field-label">Type</label>
+        <select id="r-type">
+          <option value="One-Time" ${r && r.type==='One-Time'?'selected':''}>One-Time</option>
+          <option value="Constant" ${r && r.type==='Constant'?'selected':''}>Constant</option>
+        </select>
+        <label class="field-label">Notes</label>
+        <textarea id="r-notes">${esc(r ? (r.notes||'') : '')}</textarea>
+        <div class="row-wrap mt-3" style="justify-content:space-between;">
+          ${r ? `<button class="btn btn-wax btn-sm" onclick="softDelete('request','${r.id}')">Delete</button>` : '<span></span>'}
+          <button class="btn btn-primary" onclick="saveRequest('${r ? r.id : ''}')">Save</button>
+        </div>
+      `);
+    }
+
+    function saveRequest(id) {
+      const item = document.getElementById('r-item').value.trim();
+      if (!item) return showToast('Enter what they are looking for');
+      const obj = { id: id || uid(), item, customerId: document.getElementById('r-cust').value, type: document.getElementById('r-type').value, notes: document.getElementById('r-notes').value.trim(), fulfilled: id ? state.requests.find(x => x.id === id).fulfilled : false };
+      if (id) state.requests[state.requests.findIndex(x => x.id === id)] = obj;
+      else state.requests.unshift(obj);
+      saveState(); closeModal(); renderCustomers();
+    }
+
+    /* ============================================================
+       TAB 4: SHOP LOG / NOTES & WEATHERVANE & CANDLE FLICKER
+       ============================================================ */
+    function defaultTimeIcon() {
+      const h = new Date().getHours();
+      if (h >= 6 && h < 12) return '🌅';
+      if (h >= 12 && h < 18) return '☀️';
+      if (h >= 18 && h < 22) return '🌇';
+      return '🌙';
+    }
+
+    function openWeathervaneModal() {
+      const moods = ['☕','⚡','🌧️','✨','🧹','🕯️','📚','🎉','🌤️','🐉'];
+      openModal(`
+        <div class="modal-header">
+          <h3>Shopkeeper's Mood Weathervane</h3>
+          <button class="btn-icon" onclick="closeModal()">✕</button>
+        </div>
+        <div class="muted mb-2">Pick today's vibe icon to stamp on today's Shop Log entries:</div>
+        <div class="row-wrap" style="justify-content:center; gap:10px;">
+          ${moods.map(m => `<button class="btn" style="font-size:1.5rem; padding:10px 14px;" onclick="setDailyMood('${m}')">${m}</button>`).join('')}
+        </div>
+      `, true);
+    }
+
+    function setDailyMood(emoji) {
+      state.settings.moodByDate[todayISO()] = emoji;
+      saveState(); closeModal(); renderShopLog();
+    }
+
+    function renderShopLog() {
+      const mood = state.settings.moodByDate[todayISO()] || defaultTimeIcon();
+      document.getElementById('weathervane-btn').textContent = `${mood} Mood`;
+      const q = (document.getElementById('log-search').value || '').toLowerCase();
+      let list = state.logs.filter(l => !q || (l.title + ' ' + l.body).toLowerCase().includes(q));
+      list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || new Date(b.createdAt) - new Date(a.createdAt));
+
+      const el = document.getElementById('log-list');
+      if (!list.length) { el.innerHTML = `<div class="empty-state">No shop notes yet.</div>`; return; }
+      el.innerHTML = list.map(l => {
+        const dKey = (l.createdAt || '').slice(0, 10);
+        const dayMood = state.settings.moodByDate[dKey] || '';
+        return `
+          <div class="card">
+            <div class="flex-between">
+              <strong class="serif">${l.pinned ? '📌 ' : ''}${dayMood ? dayMood + ' ' : ''}${esc(l.title || 'Note')}</strong>
+              <div class="row-wrap">
+                <button class="btn btn-sm" onclick="togglePinLog('${l.id}')">${l.pinned ? 'Unpin' : 'Pin'}</button>
+                <button class="btn btn-sm" onclick="openLogModal('${l.id}')">Edit</button>
+              </div>
+            </div>
+            <div class="mt-2" style="white-space:pre-wrap; font-size:0.9rem;">${esc(l.body)}</div>
+            <div class="muted mt-2" style="font-size:0.72rem;">${fmtDate(l.createdAt)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function togglePinLog(id) {
+      const l = state.logs.find(x => x.id === id);
+      if (l) { l.pinned = !l.pinned; saveState(); renderShopLog(); }
+    }
+
+    function openLogModal(id) {
+      const l = id ? state.logs.find(x => x.id === id) : null;
+      openModal(`
+        <div class="modal-header">
+          <h3>${l ? 'Edit Note' : 'New Shop Note'}</h3>
+          <button class="btn-icon" onclick="closeModal()">✕</button>
+        </div>
+        <label class="field-label">Title</label>
+        <input type="text" id="n-title" value="${esc(l ? l.title : '')}" placeholder="e.g., Donation rush notes" />
+        <label class="field-label">Note</label>
+        <textarea id="n-body" style="min-height:110px;">${esc(l ? l.body : '')}</textarea>
+        <div class="row-wrap mt-3" style="justify-content:space-between;">
+          ${l ? `<button class="btn btn-wax btn-sm" onclick="softDelete('log','${l.id}')">Delete</button>` : '<span></span>'}
+          <button class="btn btn-primary" onclick="saveLog('${l ? l.id : ''}')">Save</button>
+        </div>
+      `);
+    }
+
+    function saveLog(id) {
+      const body = document.getElementById('n-body').value.trim();
+      if (!body) return showToast('Write a note first');
+      const title = document.getElementById('n-title').value.trim();
+      if (id) {
+        const l = state.logs.find(x => x.id === id);
+        l.title = title; l.body = body;
+      } else {
+        state.logs.unshift({ id: uid(), title, body, pinned: false, createdAt: new Date().toISOString() });
+      }
+      saveState(); closeModal(); renderShopLog();
+    }
+
+    function triggerCandleFlicker() {
+      playCandleWhooshSound();
+      const ov = document.getElementById('candle-flicker-overlay');
+      ov.classList.remove('flickering');
+      void ov.offsetWidth;
+      ov.classList.add('flickering');
+    }
+
+    /* ============================================================
+       TAB 5: CALENDAR & EVENTS + TUMBLING DUST MOTE
+       ============================================================ */
+    const US_HOLIDAYS = [
+      { date:'2026-01-01', title:"New Year's Day", holiday:true },
+      { date:'2026-07-04', title:'Independence Day', holiday:true },
+      { date:'2026-10-31', title:'Halloween', holiday:true },
+      { date:'2026-11-26', title:'Thanksgiving', holiday:true },
+      { date:'2026-12-25', title:'Christmas Day', holiday:true },
+      { date:'2027-01-01', title:"New Year's Day", holiday:true },
+      { date:'2027-05-31', title:'Memorial Day', holiday:true },
+      { date:'2027-07-04', title:'Independence Day', holiday:true },
+      { date:'2027-09-06', title:'Labor Day', holiday:true },
+      { date:'2027-10-31', title:'Halloween', holiday:true },
+      { date:'2027-11-25', title:'Thanksgiving', holiday:true },
+      { date:'2027-12-25', title:'Christmas Day', holiday:true },
+      { date:'2028-01-01', title:"New Year's Day", holiday:true },
+      { date:'2028-07-04', title:'Independence Day', holiday:true },
+      { date:'2028-11-23', title:'Thanksgiving', holiday:true },
+      { date:'2028-12-25', title:'Christmas Day', holiday:true }
+    ];
+
+    function maybeDropDustMote(e) {
+      if (e.target.closest('button, input, .card')) return;
+      const mote = document.getElementById('dust-mote');
+      mote.textContent = Math.random() > 0.5 ? '🐌' : '✨';
+      mote.classList.remove('rolling');
+      void mote.offsetWidth;
+      mote.classList.add('rolling');
+    }
+
+    function renderCalendar() {
+      const today = todayISO();
+      const all = US_HOLIDAYS.concat(state.events).filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+      const el = document.getElementById('calendar-list');
+      if (!all.length) { el.innerHTML = `<div class="empty-state">No upcoming events.</div>`; return; }
+      el.innerHTML = all.slice(0, 40).map(ev => `
+        <div class="card">
+          <div class="flex-between">
+            <div>
+              <strong class="serif">${esc(ev.title)}</strong>
+              <div class="muted">${fmtDate(ev.date + 'T12:00:00')} ${ev.reminder ? '• ' + esc(ev.reminder) : ''}</div>
+            </div>
+            ${ev.holiday ? `<span class="badge badge-muted">Holiday</span>` : `<button class="btn btn-sm" onclick="openEventModal('${ev.id}')">Edit</button>`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openEventModal(id) {
+      const ev = id ? state.events.find(x => x.id === id) : null;
+      openModal(`
+        <div class="modal-header">
+          <h3>${ev ? 'Edit Event' : 'New Event'}</h3>
+          <button class="btn-icon" onclick="closeModal()">✕</button>
+        </div>
+        <label class="field-label">Title</label>
+        <input type="text" id="e-title" value="${esc(ev ? ev.title : '')}" />
+        <label class="field-label">Date</label>
+        <input type="date" id="e-date" value="${ev ? ev.date : todayISO()}" />
+        <label class="field-label">Lead-Time Reminder Note</label>
+        <input type="text" id="e-rem" value="${esc(ev ? (ev.reminder||'') : '')}" placeholder="e.g., Put out holiday rack 2 weeks early" />
+        <div class="row-wrap mt-3" style="justify-content:space-between;">
+          ${ev ? `<button class="btn btn-wax btn-sm" onclick="softDelete('event','${ev.id}')">Delete</button>` : '<span></span>'}
+          <button class="btn btn-primary" onclick="saveEvent('${ev ? ev.id : ''}')">Save</button>
+        </div>
+      `);
+    }
+
+    function saveEvent(id) {
+      const title = document.getElementById('e-title').value.trim();
+      const date = document.getElementById('e-date').value;
+      if (!title || !date) return showToast('Title & date required');
+      const obj = { id: id || uid(), title, date, reminder: document.getElementById('e-rem').value.trim() };
+      if (id) state.events[state.events.findIndex(x => x.id === id)] = obj;
+      else state.events.push(obj);
+      saveState(); closeModal(); renderCalendar();
+    }
+
+    function importICSFile(ev) {
+      const file = ev.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = e.target.result || '';
+        const blocks = text.split('BEGIN:VEVENT').slice(1);
+        let added = 0;
+        blocks.forEach(b => {
+          const sum = (b.match(/SUMMARY:(.+)/) || [])[1];
+          const dt = (b.match(/DTSTART[^:]*:(\d{4})(\d{2})(\d{2})/) || []);
+          if (sum && dt.length >= 4) {
+            state.events.push({ id: uid(), title: sum.trim(), date: `${dt[1]}-${dt[2]}-${dt[3]}`, reminder: 'Imported .ics' });
+            added++;
+          }
+        });
+        saveState(); renderCalendar();
+        showToast(`Imported ${added} event${added===1?'':'s'}`);
+      };
+      reader.readAsText(file);
+    }
+
+    /* ============================================================
+       TAB 6: STORE SALES & EVENTS
+       ============================================================ */
+    function setSalesSubTab(sub) {
+      salesSubTab = sub;
+      document.getElementById('sales-sub-upcoming').classList.toggle('active', sub === 'upcoming');
+      document.getElementById('sales-sub-past').classList.toggle('active', sub === 'past');
+      renderSales();
+    }
+
+    function renderSales() {
+      const today = todayISO();
+      const list = state.sales.filter(s => salesSubTab === 'past' ? (s.endDate || s.startDate) < today : (s.endDate || s.startDate) >= today);
+      const el = document.getElementById('sales-list');
+      if (!list.length) { el.innerHTML = `<div class="empty-state">No ${salesSubTab} sales scheduled.</div>`; return; }
+      el.innerHTML = list.map(s => `
+        <div class="card">
+          <div class="flex-between">
+            <strong class="serif">${esc(s.title)}</strong>
+            <button class="btn btn-sm" onclick="openSaleModal('${s.id}')">Edit</button>
+          </div>
+          <div class="muted mt-2">${fmtDate(s.startDate+'T12:00:00')} – ${fmtDate((s.endDate||s.startDate)+'T12:00:00')}</div>
+          ${s.department ? `<div class="mt-2"><span class="badge">${esc(s.department)}</span></div>` : ''}
+          ${s.promo ? `<div class="mt-2" style="font-size:0.88rem;">${esc(s.promo)}</div>` : ''}
+          ${s.notes ? `<div class="muted mt-2">${esc(s.notes)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function openSaleModal(id) {
+      const s = id ? state.sales.find(x => x.id === id) : null;
+      const depts = `<option value="All Departments">All Departments</option>` + state.categories.map(c => `<option value="${esc(c)}" ${s && s.department===c?'selected':''}>${esc(c)}</option>`).join('');
+      openModal(`
+        <div class="modal-header">
+          <h3>${s ? 'Edit Store Sale' : 'New Store Sale'}</h3>
+          <button class="btn-icon" onclick="closeModal()">✕</button>
+        </div>
+        <label class="field-label">Title</label>
+        <input type="text" id="s-title" value="${esc(s ? s.title : '')}" placeholder="e.g., Summer Fill-a-Bag" />
+        <div class="row">
+          <div><label class="field-label">Start Date</label><input type="date" id="s-start" value="${s ? s.startDate : todayISO()}" /></div>
+          <div><label class="field-label">End Date</label><input type="date" id="s-end" value="${s ? (s.endDate||s.startDate) : todayISO()}" /></div>
+        </div>
+        <label class="field-label">Department</label>
+        <select id="s-dept">${depts}</select>
+        <label class="field-label">Promo Details</label>
+        <input type="text" id="s-promo" value="${esc(s ? (s.promo||'') : '')}" placeholder="e.g., 50% off yellow tags" />
+        <label class="field-label">Prep Notes</label>
+        <textarea id="s-notes">${esc(s ? (s.notes||'') : '')}</textarea>
+        <div class="row-wrap mt-3" style="justify-content:space-between;">
+          ${s ? `<button class="btn btn-wax btn-sm" onclick="softDelete('sale','${s.id}')">Delete</button>` : '<span></span>'}
+          <button class="btn btn-primary" onclick="saveSale('${s ? s.id : ''}')">Save</button>
+        </div>
+      `);
+    }
+
+    function saveSale(id) {
+      const title = document.getElementById('s-title').value.trim();
+      if (!title) return showToast('Title required');
+      const obj = {
+        id: id || uid(),
+        title,
+        startDate: document.getElementById('s-start').value,
+        endDate: document.getElementById('s-end').value,
+        department: document.getElementById('s-dept').value,
+        promo: document.getElementById('s-promo').value.trim(),
+        notes: document.getElementById('s-notes').value.trim()
+      };
+      if (id) state.sales[state.sales.findIndex(x => x.id === id)] = obj;
+      else state.sales.unshift(obj);
+      saveState(); closeModal(); renderSales();
+    }
+
+    /* ============================================================
+       SETTINGS, CATEGORIES, TRASH BIN, BACKUPS & CUSTOM ORACLE
+       ============================================================ */
+    function softDelete(kind, id) {
+      const map = { price:'prices', ledger:'ledger', customer:'customers', request:'requests', log:'logs', event:'events', sale:'sales' };
+      const arr = state[map[kind]];
+      const idx = arr.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const item = arr.splice(idx, 1)[0];
+      state.trash.unshift({ id: uid(), kind, data: item, deletedAt: new Date().toISOString() });
+      saveState(); closeModal(); renderAll();
+      showToast('Moved to 30-Day Trash Bin');
+    }
+
+    function restoreTrash(tid) {
+      const map = { price:'prices', ledger:'ledger', customer:'customers', request:'requests', log:'logs', event:'events', sale:'sales' };
+      const idx = state.trash.findIndex(x => x.id === tid);
+      if (idx === -1) return;
+      const entry = state.trash.splice(idx, 1)[0];
+      state[map[entry.kind]].unshift(entry.data);
+      saveState(); renderSettings(); showToast('Restored');
+    }
+
+    function triggerFeatherFarewell() {
+      playTrashSwooshSound();
+      const f = document.createElement('div');
+      f.className = 'floating-feather';
+      f.textContent = '🪶';
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 2700);
+      const msg = FAREWELL_POOL[Math.floor(Math.random() * FAREWELL_POOL.length)];
+      showToast(msg);
+    }
+
+    function deleteTrashPermanent(tid) {
+      state.trash = state.trash.filter(x => x.id !== tid);
+      saveState(); renderSettings(); triggerFeatherFarewell();
+    }
+
+    function emptyTrashBin() {
+      if (!state.trash.length) return showToast('Trash bin is already empty');
+      state.trash = [];
+      saveState(); renderSettings(); triggerFeatherFarewell();
+    }
+
+    function addCategoryPrompt() {
+      openModal(`
+        <div class="modal-header"><h3>Add Category</h3><button class="btn-icon" onclick="closeModal()">✕</button></div>
+        <input type="text" id="new-cat-name" placeholder="Category name" />
+        <div class="row-wrap mt-3" style="justify-content:flex-end;">
+          <button class="btn btn-primary" onclick="commitAddCategory()">Add</button>
+        </div>
+      `, true);
+    }
+
+    function commitAddCategory() {
+      const name = document.getElementById('new-cat-name').value.trim();
+      if (!name || state.categories.includes(name)) return showToast('Enter a unique name');
+      state.categories.push(name);
+      saveState(); closeModal(); renderSettings();
+    }
+
+    function removeCategory(cat) {
+      if (state.categories.length <= 1) return showToast('Keep at least 1 category');
+      const fallback = state.categories.find(c => c !== cat);
+      state.prices.forEach(p => { if (p.category === cat) p.category = fallback; });
+      state.categories = state.categories.filter(c => c !== cat);
+      saveState(); renderSettings();
+      showToast(`Moved items to ${fallback}`);
+    }
+
+    function openCustomOracleModal() {
+      openModal(`
+        <div class="modal-header"><h3>Add Oracle Fortune</h3><button class="btn-icon" onclick="closeModal()">✕</button></div>
+        <label class="field-label">Fortune Text</label>
+        <textarea id="co-text" placeholder="Write your own shop wisdom..."></textarea>
+        <label class="field-label">Rarity Tier</label>
+        <select id="co-rarity">
+          <option value="Common">Common</option>
+          <option value="Uncommon">Uncommon</option>
+          <option value="Rare">Rare</option>
+          <option value="Ultra-Rare">Ultra-Rare</option>
+        </select>
+        <div class="row-wrap mt-3" style="justify-content:flex-end;">
+          <button class="btn btn-primary" onclick="saveCustomOracle()">Add to Pool</button>
+        </div>
+      `, true);
+    }
+
+    function saveCustomOracle() {
+      const text = document.getElementById('co-text').value.trim();
+      if (!text) return showToast('Enter a fortune');
+      const rarity = document.getElementById('co-rarity').value;
+      state.customOracle.push({ text, rarity });
+      saveState(); closeModal(); renderSettings();
+      showToast('Added to Oracle pool');
+    }
+
+    function importOracleScroll(ev) {
+      const file = ev.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const raw = e.target.result || '';
+        const existing = new Set(BUILTIN_ORACLE.concat(state.customOracle).map(o => o.text));
+        let added = 0;
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            parsed.forEach(item => {
+              const t = typeof item === 'string' ? item : item.text;
+              const r = (typeof item === 'object' && item.rarity) ? item.rarity : 'Common';
+              if (t && !existing.has(t.trim())) {
+                state.customOracle.push({ text: t.trim(), rarity: r });
+                existing.add(t.trim()); added++;
+              }
+            });
+          }
+        } catch (_) {
+          raw.split(/\r?\n/).forEach(line => {
+            const t = line.trim();
+            if (t && !existing.has(t)) {
+              state.customOracle.push({ text: t, rarity: 'Common' });
+              existing.add(t); added++;
+            }
+          });
+        }
+        saveState(); renderSettings();
+        showToast(`Imported ${added} new Oracle line${added===1?'':'s'}`);
+      };
+      reader.readAsText(file);
+    }
+
+    function exportBackup() {
+      state.settings.lastBackup = new Date().toISOString();
+      saveState();
+      const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `two-much-stuff-backup-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      renderSettings(); checkBackupBanner();
+      showToast('Backup exported');
+    }
+
+    function importBackup(ev) {
+      const file = ev.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          state = Object.assign(defaultState(), data);
+          saveState(); applyTheme(); renderAll(); checkBackupBanner();
+          showToast('Backup restored!');
+        } catch (_) {
+          showToast('Invalid backup file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function checkBackupBanner() {
+      const last = state.settings.lastBackup;
+      const show = last ? (Date.now() - new Date(last).getTime()) > 30 * 24 * 60 * 60 * 1000 : false;
+      document.getElementById('backup-reminder-banner').style.display = show ? 'flex' : 'none';
+    }
+
+    function renderSettings() {
+      renderTitleBadge();
+      document.getElementById('sound-toggle-btn').textContent = state.settings.soundEnabled ? 'ON' : 'OFF';
+      document.getElementById('oracle-pool-stats').textContent = `${BUILTIN_ORACLE.length.toLocaleString()} built-in + ${state.customOracle.length} custom lines`;
+      document.getElementById('last-backup-label').textContent = 'Last backup: ' + (state.settings.lastBackup ? fmtDate(state.settings.lastBackup) : 'Never');
+
+      document.getElementById('category-manager-list').innerHTML = state.categories.map(c => `
+        <div class="flex-between" style="padding:5px 0; border-bottom:1px solid var(--border);">
+          <span>${esc(c)}</span>
+          <button class="btn btn-sm" onclick="removeCategory('${esc(c).replace(/'/g,"\\'")}')">Remove</button>
+        </div>
+      `).join('');
+
+      // Purge >30 day trash automatically
+      state.trash = state.trash.filter(t => (Date.now() - new Date(t.deletedAt).getTime()) < 30 * 24 * 60 * 60 * 1000);
+      const tl = document.getElementById('trash-list');
+      if (!state.trash.length) {
+        tl.innerHTML = `<div class="muted">Trash bin is empty.</div>`;
+      } else {
+        tl.innerHTML = state.trash.map(t => {
+          const daysLeft = Math.max(0, 30 - Math.floor((Date.now() - new Date(t.deletedAt).getTime()) / (24*60*60*1000)));
+          const label = t.data.name || t.data.title || t.data.item || 'Item';
+          return `
+            <div class="flex-between" style="padding:6px 0; border-bottom:1px solid var(--border);">
+              <div style="min-width:0;">
+                <div><strong>${esc(label)}</strong> <span class="muted">(${esc(t.kind)})</span></div>
+                <div class="muted" style="font-size:0.72rem;">${daysLeft} days left</div>
+              </div>
+              <div class="row-wrap">
+                <button class="btn btn-sm" onclick="restoreTrash('${t.id}')">Restore</button>
+                <button class="btn btn-sm btn-wax" onclick="deleteTrashPermanent('${t.id}')">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderAll() {
+      renderPriceChart();
+      renderLedger();
+      renderCustomers();
+      renderShopLog();
+      renderCalendar();
+      renderSales();
+      renderSettings();
+    }
+
+    /* ============================================================
+       BOOT
+       ============================================================ */
+    applyTheme();
+    updateGreeting();
+    checkBackupBanner();
+    renderAll();
+  </script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
+</body>
+</html>
